@@ -245,16 +245,16 @@ footer{height:96px}.toast{bottom:88px}
         <div class="types" id="types" role="group" aria-label="نوع العمل"></div>
         <div class="two">
           <div><label for="lDate">التاريخ</label><input type="date" id="lDate" required></div>
-          <div><label for="lKm">العداد (كم)</label><input type="number" id="lKm" inputmode="numeric" min="0" required></div>
+          <div><label for="lKm">العداد (كم)</label><input type="text" autocomplete="off" id="lKm" inputmode="numeric" required></div>
         </div>
         <div class="two">
-          <div><label for="lCost">التكلفة (ريال)</label><input type="number" id="lCost" inputmode="decimal" min="0" step="any"></div>
+          <div><label for="lCost">التكلفة (ريال)</label><input type="text" autocomplete="off" id="lCost" inputmode="decimal"></div>
           <div><label for="lShop">الورشة / المكان</label><input id="lShop"></div>
         </div>
         <label for="lNote">ملاحظات</label><textarea id="lNote" placeholder="مثال: زيت 5W-30 مع فلتر"></textarea>
         <div class="nextbox">
           <div class="two">
-            <div><label for="lNextKm">الموعد القادم عند (كم)</label><input type="number" id="lNextKm" inputmode="numeric" min="0"></div>
+            <div><label for="lNextKm">الموعد القادم عند (كم)</label><input type="text" autocomplete="off" id="lNextKm" inputmode="numeric"></div>
             <div><label for="lNextDate">أو بتاريخ</label><input type="date" id="lNextDate"></div>
           </div>
           <p class="hint">يُقترح تلقائياً حسب النوع، ويمكنك تعديله أو مسحه.</p>
@@ -275,8 +275,8 @@ footer{height:96px}.toast{bottom:88px}
   <button type="button" class="x close" data-close aria-label="إغلاق">×</button>
   <h2 id="setT">الإعدادات</h2>
         <div class="two">
-          <div><label for="sDays">نبّهني قبل (يوم)</label><input type="number" id="sDays" min="1"></div>
-          <div><label for="sKm">وقبل (كم)</label><input type="number" id="sKm" min="1"></div>
+          <div><label for="sDays">نبّهني قبل (يوم)</label><input type="text" autocomplete="off" id="sDays" inputmode="numeric"></div>
+          <div><label for="sKm">وقبل (كم)</label><input type="text" autocomplete="off" id="sKm" inputmode="numeric"></div>
         </div>
         <label>الإشعارات</label>
         <button type="button" class="btn ghost w" style="margin-top:0" id="notif">تفعيل إشعارات التنبيه</button>
@@ -474,7 +474,7 @@ function openCar(editId){
   $('dlgT').textContent = editId ? 'تعديل السيارة' : 'سيارة جديدة';
   $('dlgBody').innerHTML = `<label for="cName">الاسم</label><input id="cName" required value="${esc(c.name)}" placeholder="مثال: كامري 2020">
     <label for="cPlate">رقم اللوحة</label><input id="cPlate" value="${esc(c.plate)}">
-    <label for="cKm">العداد الحالي (كم)</label><input id="cKm" type="number" min="0" inputmode="numeric" value="${esc(c.km)}">`;
+    <label for="cKm">العداد الحالي (كم)</label><input id="cKm" type="text" autocomplete="off" inputmode="numeric" value="${esc(c.km)}">`;
   $('dlgDel').hidden = !editId || S.cars.length < 2;
   $('dlg').dataset.id = editId || ''; $('dlg').classList.add('on'); $('cName').focus();
 }
@@ -538,6 +538,14 @@ let view = 'log';
 const showView = v => { view = v; $('vLog').setAttribute('aria-selected', v==='log'); $('vDoc').setAttribute('aria-selected', v==='doc'); $('paneLog').hidden = v!=='log'; $('paneDoc').hidden = v!=='doc'; };
 $('vLog').onclick = () => showView('log'); $('vDoc').onclick = () => showView('doc');
 $('tiles').onclick = e => { if (e.target.closest('.tile:last-child')) openCar(cur); };
+/* أرقام عربية: ١٢٣ تتحول تلقائياً إلى 123 في خانات الأرقام */
+document.addEventListener('input', e => {
+  const el = e.target, m = el.inputMode;
+  if (m !== 'numeric' && m !== 'decimal') return;
+  let v = el.value.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);
+  v = m === 'decimal' ? v.replace(/[٫,،]/g, '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1') : v.replace(/\D/g, '');
+  if (v !== el.value) el.value = v;
+}, true);
 $('fab').onclick = () => { tab(view==='log'); openD('addDlg'); };
 $('gauge').onclick = e => { if (e.target.id !== 'odoEdit') openCar(cur); };
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.classList.remove('on'); }));
