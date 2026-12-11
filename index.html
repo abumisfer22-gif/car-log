@@ -122,7 +122,7 @@ footer{height:60px}
 /* overlays */
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#122423;color:#eef7f5;padding:10px 18px;border-radius:14px;display:flex;gap:14px;align-items:center;transform:translateY(120px);transition:transform .25s;box-shadow:0 10px 30px #0005;z-index:9}
 .toast:not(.on){visibility:hidden}.toast.on{transform:none}.toast button{background:none;border:0;color:#7fe0d1;font:inherit;font-weight:600;cursor:pointer;min-height:36px}
-.dlg{position:fixed;inset:0;background:#061514b3;backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;z-index:8}.dlg.on{display:grid}
+.dlg{position:fixed;inset:0;background:#061514b3;backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;z-index:8}.dlg.on{display:grid}#dlg{z-index:9}
 .dlg .panel{width:min(440px,100%)}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary{cursor:pointer;color:var(--mute);min-height:44px;display:flex;align-items:center}
 @media(prefers-reduced-motion:no-preference){.wheel{animation:spin 2.4s linear infinite;transform-box:fill-box;transform-origin:center}.road{animation:road 1.2s linear infinite}}
@@ -139,13 +139,42 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary
 .okmsg i{--tc:#0e7a6f;border-radius:50%}
 .al .st{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 12%,var(--card)),var(--card) 70%);box-shadow:0 4px 10px -4px color-mix(in srgb,var(--c) 60%,transparent)}
 @media(prefers-reduced-motion:reduce){.ib{transition:none}}
+
+/* compact layout */
+.hero{padding:max(16px,env(safe-area-inset-top)) 0 50px!important}
+h1{font-size:clamp(26px,4vw,34px);margin-bottom:12px}
+.hgrid{grid-template-columns:minmax(0,1fr) auto!important;gap:16px}
+.scene{min-height:0!important;gap:18px}.emb{width:150px}.gauge{width:150px;cursor:pointer}
+.gv b{font-size:22px}.gv small{font-size:11.5px}.gv button{font-size:12px;padding:2px 10px;min-height:26px;margin-top:4px}
+.status{margin-inline-start:8px}
+.tiles{margin-top:-34px;gap:10px}.tile{padding:10px 14px;border-radius:14px}.tile b{font-size:18px}.tile small,.tile em{font-size:12px}
+.alerts{margin-top:14px;gap:8px}.al{padding:8px 12px;gap:10px;border-radius:14px}.al .st{width:40px;height:40px;font-size:11px;border-width:2.5px}.al b{font-size:15px}.al p{font-size:13px}
+.okmsg{padding:10px 14px;border-radius:14px}.okmsg i{width:34px;height:34px}
+.sec{margin-top:16px}
+.tabs.main{margin-bottom:12px}.tabs.main small{font-size:12px;color:var(--mute);font-weight:400}
+.entry{padding:12px;margin-top:10px}.month{margin-top:16px}
+.fab{position:fixed;z-index:7;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));border:0;border-radius:99px;padding:14px 22px;min-height:54px;font:700 17px "Almarai",sans-serif;color:#fff;cursor:pointer;background:linear-gradient(180deg,#e0303b,#c01822);box-shadow:0 12px 24px -8px #c01822cc,0 4px 10px #0003,inset 0 1px 1px #ffffff80}
+.fab span{font-size:22px;line-height:0;vertical-align:-2px}
+.sheet .panel{position:relative;width:min(460px,100%);max-height:88vh;overflow:auto;padding-top:52px}
+.sheet .close{position:absolute;top:8px;inset-inline-end:8px}
+.sheet h2{position:absolute;top:16px;inset-inline-start:20px}
+.sheet .tabs:first-of-type{margin-top:-4px}
+footer{height:96px}.toast{bottom:88px}
+@media(max-width:700px){.emb{display:none}}
+@media(max-width:600px){.gauge{width:122px}.gv b{font-size:19px}.gv small{font-size:10px}.gv button{display:none}
+ .sheet{place-items:end stretch;padding:0}.sheet .panel{width:100%;border-radius:22px 22px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:8px 12px}.tile b{font-size:16px}.tile em{display:none}
+ .sheet .two{grid-template-columns:1fr 1fr}.sheet label{font-size:13px;margin-top:8px}.sheet textarea{min-height:46px}
+ .chip{padding:6px 13px;min-height:40px}h1{margin-bottom:8px}}
+.tl:has(.empty):before{display:none}
+.sheet label.btn{font-size:16px;color:var(--ink)}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap hgrid">
   <div>
     <h1>سجل السيارة</h1>
-    <p class="sub">الصيانة والعدّاد وتواريخ الانتهاء في دفتر واحد، مع تنبيه قبل كل موعد. <span class="status" id="status"></span></p>
+    <span class="status" id="status"></span>
     <div class="chips" id="cars"></div>
   </div>
   <div class="scene">
@@ -156,7 +185,7 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary
       <span class="ib sat s3" style="--tc:#0891b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16l-6 7v6l-4-2v-4z"/></svg></span>
       <span class="ib sat s4" style="--tc:#475569"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 5a4 4 0 1 1 0 8a4 4 0 0 1 0-8z"/></svg></span>
     </div>
-    <div class="gauge" aria-live="polite">
+    <div class="gauge" aria-live="polite" id="gauge" title="تحديث العداد">
       <svg viewBox="0 0 200 200" aria-hidden="true">
         <circle cx="100" cy="100" r="92" fill="#06201f" stroke="#ffffff1a" stroke-width="2"/>
         <circle cx="100" cy="100" r="74" fill="none" stroke="#ffffff1c" stroke-width="12" stroke-linecap="round" stroke-dasharray="348.7 465" transform="rotate(135 100 100)"/>
@@ -170,14 +199,27 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary
 
 <div class="wrap">
   <div class="tiles" id="tiles"></div>
-
-  <section class="sec">
-    <div class="head"><h2>التنبيهات</h2><small id="alSum"></small></div>
-    <div class="alerts" id="alerts"></div>
-  </section>
-
-  <main class="sec grid">
-    <div class="panel">
+  <div class="alerts" id="alerts"></div>
+  <main class="sec">
+    <div class="tabs main" role="tablist">
+      <button role="tab" id="vLog" aria-selected="true">سجل الصيانة <small id="total"></small></button>
+      <button role="tab" id="vDoc" aria-selected="false">الوثائق <small id="docN"></small></button>
+    </div>
+    <div id="paneLog">
+      <div class="bar">
+        <input type="search" id="q" placeholder="بحث في الملاحظات أو الورشة" aria-label="بحث">
+        <select id="fType" aria-label="تصفية حسب النوع"></select>
+      </div>
+      <div class="tl" id="log"></div>
+    </div>
+    <div id="paneDoc" hidden><div class="docs" id="docs"></div></div>
+    <p class="sample" id="sampleNote" hidden>البيانات الظاهرة مثال للتجربة. احذفها من الإعدادات ← مسح كل البيانات.</p>
+  </main>
+  <footer></footer>
+</div>
+<button type="button" class="fab" id="fab"><span aria-hidden="true">+</span> إضافة</button>
+<div class="dlg sheet" id="addDlg" role="dialog" aria-modal="true" aria-label="إضافة"><div class="panel">
+  <button type="button" class="x close" data-close aria-label="إغلاق">×</button>
       <div class="tabs" role="tablist">
         <button role="tab" id="tLog" aria-selected="true">صيانة</button>
         <button role="tab" id="tDoc" aria-selected="false">وثيقة / انتهاء</button>
@@ -212,8 +254,10 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary
         <p class="hint">إذا كانت الوثيقة مسجلة من قبل لنفس السيارة، يُحدَّث تاريخها بدلاً من التكرار.</p>
         <button class="btn w">حفظ التاريخ</button>
       </form>
-      <details>
-        <summary>الإعدادات والنسخ الاحتياطي</summary>
+</div></div>
+<div class="dlg sheet" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="panel">
+  <button type="button" class="x close" data-close aria-label="إغلاق">×</button>
+  <h2 id="setT">الإعدادات</h2>
         <div class="two">
           <div><label for="sDays">نبّهني قبل (يوم)</label><input type="number" id="sDays" min="1"></div>
           <div><label for="sKm">وقبل (كم)</label><input type="number" id="sKm" min="1"></div>
@@ -232,26 +276,7 @@ details{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}summary
           <button type="button" class="btn ghost" id="restore">استرجاع</button>
         </div>
         <button type="button" class="btn ghost w" id="wipe">مسح كل البيانات</button>
-      </details>
-    </div>
-
-    <div>
-      <div class="head"><h2>سجل الصيانة</h2><small id="total"></small></div>
-      <div class="bar">
-        <input type="search" id="q" placeholder="بحث في الملاحظات أو الورشة" aria-label="بحث">
-        <select id="fType" aria-label="تصفية حسب النوع"></select>
-      </div>
-      <div class="tl" id="log"></div>
-    </div>
-  </main>
-
-  <section class="sec">
-    <div class="head"><h2>الوثائق وتواريخ الانتهاء</h2></div>
-    <div class="docs" id="docs"></div>
-    <p class="sample" id="sampleNote" hidden>البيانات الظاهرة مثال للتجربة. احذفها من الإعدادات ← مسح كل البيانات.</p>
-  </section>
-  <footer></footer>
-</div>
+</div></div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><form class="panel" id="dlgF">
   <h2 id="dlgT">سيارة</h2>
@@ -368,7 +393,7 @@ $('ticks').innerHTML = Array.from({length:11}, (_,i) => { const a = (135 + i*27)
 
 function render(){
   const c = car();
-  $('cars').innerHTML = S.cars.map(x => `<button class="chip" data-car="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</button>`).join('') + '<button class="chip" id="addCar">+ سيارة</button>';
+  $('cars').innerHTML = S.cars.map(x => `<button class="chip" data-car="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</button>`).join('') + '<button class="chip" id="addCar">+ سيارة</button><button class="chip" id="setBtn" aria-label="الإعدادات">' + icon('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',18) + '</button>';
   gauge();
 
   const yr = String(today().getFullYear()), L = carLogs();
@@ -382,7 +407,6 @@ function render(){
   ].map(([a,b,d]) => `<div class="tile"><small>${esc(a)}</small><b>${esc(b)}</b><em>${esc(d)}</em></div>`).join('');
 
   const al = alertsFor(), bad = al.filter(a => a.lvl===2).length;
-  $('alSum').textContent = al.length ? `${bad} منتهي · ${al.length-bad} قريب` : '';
   $('alerts').innerHTML = al.length ? al.map(a => `<div class="al ${a.lvl===2?'bad':'soon'}"><div class="st">${a.lvl===2?'منتهي':'قريب'}</div><div><b>${esc(a.t)}</b><p>${esc(a.w)}</p></div></div>`).join('')
     : `<div class="okmsg"><i>${icon('M5 12l4 4 10-10')}</i><div><b>كل شيء في موعده</b><div class="meta">لا توجد مواعيد منتهية أو قريبة.</div></div></div>`;
   document.title = al.length ? `(${al.length}) سجل السيارة` : 'سجل السيارة';
@@ -398,9 +422,9 @@ function render(){
       <div class="meta"><span>${esc(fmtD(l.date))}</span><span>${num(l.km)} كم</span>${l.shop?`<span>${esc(l.shop)}</span>`:''}</div>
       ${l.note?`<div class="note">${esc(l.note)}</div>`:''}${nx?`<span class="next">${icon('M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',14)}القادم: ${esc(nx)}</span>`:''}</div>
       <div class="cost">${l.cost?num(l.cost)+'<small>ريال</small>':''}<button class="x" data-del-log="${esc(l.id)}" aria-label="حذف">×</button></div></div>`;
-  }).join('') : '<div class="empty">لا توجد سجلات بعد. أضف أول عملية صيانة من النموذج.</div>';
+  }).join('') : '<div class="empty">لا توجد سجلات بعد. اضغط «+ إضافة» لتسجيل أول عملية صيانة.</div>';
   const sum = logs.reduce((s,l) => s + (+l.cost||0), 0);
-  $('total').textContent = logs.length ? `${logs.length} سجل · المجموع ${num(sum)} ريال` : '';
+  $('total').textContent = logs.length ? '('+logs.length+')' : '';
 
   const docs = S.docs.filter(d => d.car === cur).sort((a,b) => a.exp.localeCompare(b.exp)), D = +S.settings.days||30, C = 2*Math.PI*32;
   $('docs').innerHTML = docs.length ? docs.map(d => {
@@ -410,7 +434,8 @@ function render(){
       <span style="color:${col}">${n<0?'منتهية':num(n)+'<small>يوم</small>'}</span></div>
       <div><b>${esc(d.kind)}</b><div class="meta"><span>${n<0?'انتهت':'تنتهي'} ${esc(fmtD(d.exp))}</span>${d.note?`<span>${esc(d.note)}</span>`:''}</div></div>
       <button class="x" data-del-doc="${esc(d.id)}" aria-label="حذف">×</button></div>`;
-  }).join('') : '<div class="empty">أضف تاريخ انتهاء الاستمارة أو التأمين أو الفحص من تبويب «وثيقة / انتهاء».</div>';
+  }).join('') : '<div class="empty">اضغط «+ إضافة» لإضافة تاريخ انتهاء الاستمارة أو التأمين أو الفحص.</div>';
+  $('docN').textContent = docs.length ? '('+docs.length+')' : '';
   $('sampleNote').hidden = !S.sample;
   $('sDays').value = S.settings.days; $('sKm').value = S.settings.km;
 }
@@ -453,7 +478,7 @@ $('fLog').addEventListener('submit', e => {
   const l = {id:uid(),car:cur,type:$('lType').value,date:$('lDate').value,km:+$('lKm').value,cost:+$('lCost').value||0,shop:$('lShop').value.trim(),note:$('lNote').value.trim(),nextKm:+$('lNextKm').value||'',nextDate:$('lNextDate').value};
   S.logs.push(l); S.sample = false;
   if (l.km > (car().km||0)) car().km = l.km;
-  save(); resetLog(); toast('أُضيف: ' + T(l.type).n);
+  save(); resetLog(); $('addDlg').classList.remove('on'); showView('log'); toast('أُضيف: ' + T(l.type).n);
 });
 $('fDoc').addEventListener('submit', e => {
   e.preventDefault();
@@ -461,7 +486,7 @@ $('fDoc').addEventListener('submit', e => {
   const ex = S.docs.find(d => d.car === cur && d.kind === kind);
   if (ex){ ex.exp = $('dExp').value; ex.note = $('dNote').value.trim() || ex.note; }
   else S.docs.push({id:uid(),car:cur,kind,exp:$('dExp').value,note:$('dNote').value.trim()});
-  S.sample = false; save(); $('fDoc').reset(); $('dOtherWrap').hidden = true; toast(ex ? 'حُدّث تاريخ ' + kind : 'أُضيف: ' + kind);
+  S.sample = false; save(); $('fDoc').reset(); $('addDlg').classList.remove('on'); showView('doc'); $('dOtherWrap').hidden = true; toast(ex ? 'حُدّث تاريخ ' + kind : 'أُضيف: ' + kind);
 });
 
 document.addEventListener('click', e => {
@@ -491,7 +516,16 @@ $('dlgDel').onclick = () => {
 };
 
 ['sDays','sKm'].forEach(id => $(id).addEventListener('change', () => { S.settings.days = +$('sDays').value||30; S.settings.km = +$('sKm').value||500; save(); }));
-document.querySelector('details').addEventListener('toggle', () => $('backup').value = JSON.stringify(S));
+const openD = id => { $(id).classList.add('on'); const f = $(id).querySelector('input:not([type=hidden]),select,button'); f && f.focus({preventScroll:true}); };
+const closeD = () => document.querySelectorAll('.dlg.on').forEach(d => d.classList.remove('on'));
+let view = 'log';
+const showView = v => { view = v; $('vLog').setAttribute('aria-selected', v==='log'); $('vDoc').setAttribute('aria-selected', v==='doc'); $('paneLog').hidden = v!=='log'; $('paneDoc').hidden = v!=='doc'; };
+$('vLog').onclick = () => showView('log'); $('vDoc').onclick = () => showView('doc');
+$('fab').onclick = () => { tab(view==='log'); openD('addDlg'); };
+$('gauge').onclick = e => { if (e.target.id !== 'odoEdit') openCar(cur); };
+document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.classList.remove('on'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); });
+document.addEventListener('click', e => { if (e.target.closest('#setBtn')){ $('backup').value = JSON.stringify(S); openD('setDlg'); } });
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('نُسخت البيانات'); } catch(e){ $('backup').select(); toast('حدّد النص وانسخه يدوياً'); } };
 $('restore').onclick = () => { try { const n = JSON.parse($('backup').value); if (!n.cars?.length) throw 0; const old = JSON.stringify(S); S = n; S.settings = S.settings || {days:30,km:500}; cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); } catch(e){ toast('النص غير صالح'); } };
 $('wipe').onclick = () => { const old = JSON.stringify(S); const c = {id:uid(),name:'سيارتي',plate:'',km:0}; S = {cars:[c],logs:[],docs:[],settings:S.settings,updated:0}; cur = c.id; save(); resetLog(); toast('مُسحت البيانات', () => { S = JSON.parse(old); cur = S.cars[0].id; }); };
