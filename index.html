@@ -304,6 +304,7 @@ footer{height:96px}.toast{bottom:88px}
         </div>
         <label>الإشعارات</label>
         <button type="button" class="btn ghost w" style="margin-top:0" id="notif">تفعيل إشعارات التنبيه</button>
+        <a class="btn ghost w" id="apk" style="margin-top:8px;text-decoration:none;color:var(--ink);text-align:center" href="https://github.com/abumisfer22-gif/car-log/releases/latest/download/car-log.apk">تنزيل تطبيق الأندرويد (APK)</a>
         <label>ملف النسخة الاحتياطية</label>
         <div class="two">
           <button type="button" class="btn ghost" id="dl">تنزيل ملف</button>
@@ -378,11 +379,13 @@ if (!S || !S.cars?.length) S = sample();
 S.settings = S.settings || {days:30,km:500};
 let cur = S.cur && S.cars.some(c=>c.id===S.cur) ? S.cur : S.cars[0].id;
 let lastDel = null;
+const NAT = window.Capacitor?.isNativePlatform?.() ? Capacitor.Plugins : null;
 
 function save(){
   S.updated = Date.now(); S.cur = cur;
   try { localStorage.setItem('carlog-v1', JSON.stringify(S)); } catch(e){}
   render();
+  if (NAT) planNotes();
 }
 
 const car = () => S.cars.find(c => c.id === cur);
@@ -687,7 +690,8 @@ $('restore').onclick = () => { try { const n = JSON.parse($('backup').value); if
 $('wipe').onclick = () => { const old = JSON.stringify(S); const c = {id:uid(),name:'سيارتي',plate:'',km:0}; S = {cars:[c],logs:[],docs:[],settings:S.settings,updated:0}; cur = c.id; save(); resetLog(); toast('مُسحت البيانات', () => { S = JSON.parse(old); cur = S.cars[0].id; }); };
 
 function load(n){ if (!n || !n.cars?.length) throw 0; const old = JSON.stringify(S); S = n; S.settings = S.settings || {days:30,km:500}; cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); }
-$('dl').onclick = () => {
+$('dl').onclick = async () => {
+  if (NAT){ try { const {uri} = await NAT.Filesystem.writeFile({path:'car-log-' + ymd(today()) + '.json', data:JSON.stringify(S,null,1), directory:'CACHE', encoding:'utf8'}); await NAT.Share.share({title:'نسخة سجل السيارة', files:[uri]}); } catch(e){ if (!/cancel/i.test(e?.message||'')) toast('تعذّر حفظ الملف'); } return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
   a.download = 'سجل-السيارة-' + ymd(today()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -709,8 +713,38 @@ async function notifyDue(force){
 }
 $('notif').onclick = async () => { if (!canNotify) return; if (Notification.permission === 'default') await Notification.requestPermission(); notifLabel(); notifyDue(true); };
 
+/* Android app (Capacitor): scheduled reminders, back button, no service worker */
+async function planNotes(){
+  const LN = NAT?.LocalNotifications; if (!LN) return;
+  try {
+    if ((await LN.checkPermissions()).display !== 'granted') return;
+    const old = (await LN.getPending()).notifications;
+    if (old.length) await LN.cancel({notifications: old.map(n => ({id:n.id}))});
+    const D = +S.settings.days||30, now = Date.now(), list = [], keep = cur;
+    const add = (date, back, title, body) => { if (!date) return; const at = parse(date); at.setDate(at.getDate() - back); at.setHours(9,0,0,0); if (+at > now) list.push({id:list.length+1, title, body, schedule:{at, allowWhileIdle:true}}); };
+    S.cars.forEach(c => {
+      cur = c.id;
+      Object.values(latestByType()).forEach(l => { const n = T(l.type).n; add(l.nextDate, D, c.name + ': ' + n, 'موعد ' + n + ' بعد ' + D + ' يوم'); add(l.nextDate, 0, c.name + ': ' + n, 'موعد ' + n + ' اليوم'); });
+      S.docs.filter(d => d.car === c.id).forEach(d => { add(d.exp, D, c.name + ': ' + d.kind, d.kind + ' تنتهي بعد ' + D + ' يوم'); add(d.exp, 0, c.name + ': ' + d.kind, d.kind + ' تنتهي اليوم'); });
+    });
+    cur = keep;
+    list.sort((a,b) => a.schedule.at - b.schedule.at);
+    if (list.length) await LN.schedule({notifications: list.slice(0,60).map((n,i) => ({...n, id:i+1}))});
+  } catch(e){}
+}
+async function nativeInit(){
+  $('apk').style.display = 'none';
+  const LN = NAT.LocalNotifications;
+  const label = async () => { try { const p = (await LN.checkPermissions()).display; $('notif').textContent = p === 'granted' ? 'الإشعارات مفعّلة ✓' : p === 'denied' ? 'الإشعارات مرفوضة — فعّلها من إعدادات الجوال' : 'تفعيل إشعارات التنبيه'; } catch(e){} };
+  $('notif').onclick = async () => { try { await LN.requestPermissions(); } catch(e){} await label(); await planNotes(); const a = []; S.cars.forEach(c => { const k = cur; cur = c.id; alertsFor().forEach(x => a.push(c.name + ': ' + x.t + ' — ' + x.w)); cur = k; }); toast(a.length ? a[0] : 'كل شيء في موعده'); };
+  NAT.App?.addListener('backButton', () => { if (document.querySelector('.dlg.on')) closeD(); else NAT.App.exitApp(); });
+  NAT.App?.addListener('resume', () => render());
+  await label(); planNotes();
+}
+
 render(); resetLog(); notifLabel();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => notifyDue(false)).catch(() => notifyDue(false));
+if (NAT) nativeInit();
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => notifyDue(false)).catch(() => notifyDue(false));
 else notifyDue(false);
 }
 </script>
