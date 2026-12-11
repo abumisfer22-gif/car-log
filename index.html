@@ -168,13 +168,29 @@ footer{height:96px}.toast{bottom:88px}
  .chip{padding:6px 13px;min-height:40px}h1{margin-bottom:8px}}
 .tl:has(.empty):before{display:none}
 .sheet label.btn{font-size:16px;color:var(--ink)}
+
+/* app title */
+.brand h1{white-space:nowrap}
+.gear{margin-inline-start:6px;align-self:flex-start;margin-top:4px;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff12;color:#eef7f5;display:grid;place-items:center;cursor:pointer}
+.gear:hover{background:#ffffff26}
+.tile:last-child{cursor:pointer}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.brand h1{margin:0;font-size:clamp(28px,4vw,36px);line-height:1.1;letter-spacing:0}
+.logo{width:54px;height:54px;flex:none;border-radius:17px;transform:rotate(-6deg)}
+.logo svg{width:28px;height:28px}
+.tag{margin:4px 0 0;color:#a9cbc6;font-size:14px;line-height:1.3;white-space:nowrap}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}
+@media(max-width:600px){.gear{margin-inline-start:auto;align-self:center;margin-top:0}.hgrid{grid-template-columns:minmax(0,1fr)!important}.scene{display:none!important}.hero{padding-bottom:46px!important}.brand{gap:10px;margin-bottom:12px}.brand h1{font-size:25px}.logo{width:42px;height:42px;border-radius:13px}.logo svg{width:22px;height:22px}.tag{font-size:11.5px}}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap hgrid">
   <div>
-    <h1>سجل السيارة</h1>
-    <span class="status" id="status"></span>
+    <div class="brand">
+      <span class="ib logo" style="--tc:#d01e2a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+      <div><h1>سجل السيارة</h1><p class="tag">صيانة · تواريخ انتهاء · تنبيهات <span class="status" id="status"></span></p></div>
+      <button type="button" class="gear" id="setBtn" aria-label="الإعدادات" title="الإعدادات"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
     <div class="chips" id="cars"></div>
   </div>
   <div class="scene">
@@ -393,7 +409,7 @@ $('ticks').innerHTML = Array.from({length:11}, (_,i) => { const a = (135 + i*27)
 
 function render(){
   const c = car();
-  $('cars').innerHTML = S.cars.map(x => `<button class="chip" data-car="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</button>`).join('') + '<button class="chip" id="addCar">+ سيارة</button><button class="chip" id="setBtn" aria-label="الإعدادات">' + icon('M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',18) + '</button>';
+  $('cars').innerHTML = S.cars.map(x => `<button class="chip" data-car="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</button>`).join('') + '<button class="chip" id="addCar">+ سيارة</button>';
   gauge();
 
   const yr = String(today().getFullYear()), L = carLogs();
@@ -521,6 +537,7 @@ const closeD = () => document.querySelectorAll('.dlg.on').forEach(d => d.classLi
 let view = 'log';
 const showView = v => { view = v; $('vLog').setAttribute('aria-selected', v==='log'); $('vDoc').setAttribute('aria-selected', v==='doc'); $('paneLog').hidden = v!=='log'; $('paneDoc').hidden = v!=='doc'; };
 $('vLog').onclick = () => showView('log'); $('vDoc').onclick = () => showView('doc');
+$('tiles').onclick = e => { if (e.target.closest('.tile:last-child')) openCar(cur); };
 $('fab').onclick = () => { tab(view==='log'); openD('addDlg'); };
 $('gauge').onclick = e => { if (e.target.id !== 'odoEdit') openCar(cur); };
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.classList.remove('on'); }));
