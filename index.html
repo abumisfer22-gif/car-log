@@ -194,6 +194,8 @@ footer{height:96px}.toast{bottom:88px}
 .spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--ok);border-radius:50%;flex:none;animation:spin .8s linear infinite}
 .fab.cam{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 66px);width:54px;padding:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#1d7a72,#0e4f4a);box-shadow:0 12px 24px -8px #0e4f4acc,0 4px 10px #0003,inset 0 1px 1px #ffffff70}
 .fab.cam[hidden]{display:none}
+.cinfo{margin:10px 0 0;color:#a9cbc6;font-size:13.5px;overflow-wrap:anywhere}
+.scanout .det{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -205,6 +207,7 @@ footer{height:96px}.toast{bottom:88px}
       <button type="button" class="gear" id="setBtn" aria-label="الإعدادات" title="الإعدادات"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div class="chips" id="cars"></div>
+    <p class="cinfo" id="cinfo" hidden></p>
   </div>
   <div class="scene">
     <div class="emb" aria-hidden="true">
@@ -432,6 +435,8 @@ function render(){
   const c = car();
   $('cars').innerHTML = S.cars.map(x => `<button class="chip" data-car="${esc(x.id)}" aria-pressed="${x.id===cur}">${esc(x.name)}${x.plate?`<span class="pl">${esc(x.plate)}</span>`:''}</button>`).join('') + '<button class="chip" id="addCar">+ سيارة</button>';
   gauge();
+  const ci = [c.year, c.color, c.vin ? 'الهيكل ' + c.vin : ''].filter(Boolean).join(' · ');
+  $('cinfo').textContent = ci; $('cinfo').hidden = !ci;
 
   const yr = String(today().getFullYear()), L = carLogs();
   const spent = L.filter(l => l.date.startsWith(yr)).reduce((s,l) => s + (+l.cost||0), 0);
@@ -491,11 +496,14 @@ function toast(msg, undo){
 }
 
 function openCar(editId){
-  const c = editId ? S.cars.find(x => x.id === editId) : {name:'',plate:'',km:''};
+  const c = editId ? S.cars.find(x => x.id === editId) : {name:'',plate:'',km:'',year:'',color:'',vin:''};
   $('dlgT').textContent = editId ? 'تعديل السيارة' : 'سيارة جديدة';
-  $('dlgBody').innerHTML = `<label for="cName">الاسم</label><input id="cName" required value="${esc(c.name)}" placeholder="مثال: كامري 2020">
-    <label for="cPlate">رقم اللوحة</label><input id="cPlate" value="${esc(c.plate)}">
-    <label for="cKm">العداد الحالي (كم)</label><input id="cKm" type="text" autocomplete="off" inputmode="numeric" value="${esc(c.km)}">`;
+  $('dlgBody').innerHTML = `<label for="cName">الاسم / الموديل</label><input id="cName" required value="${esc(c.name)}" placeholder="مثال: تويوتا كامري">
+    <div class="two"><div><label for="cPlate">رقم اللوحة</label><input id="cPlate" value="${esc(c.plate)}"></div>
+    <div><label for="cKm">العداد الحالي (كم)</label><input id="cKm" type="text" autocomplete="off" inputmode="numeric" value="${esc(c.km)}"></div></div>
+    <div class="two"><div><label for="cYear">سنة الصنع</label><input id="cYear" type="text" autocomplete="off" inputmode="numeric" value="${esc(c.year)}"></div>
+    <div><label for="cColor">اللون</label><input id="cColor" value="${esc(c.color)}"></div></div>
+    <label for="cVin">رقم الهيكل (VIN)</label><input id="cVin" dir="ltr" value="${esc(c.vin)}">`;
   $('dlgDel').hidden = !editId || S.cars.length < 2;
   $('dlg').dataset.id = editId || ''; $('dlg').classList.add('on'); $('cName').focus();
 }
@@ -541,7 +549,7 @@ $('dlgX').onclick = () => $('dlg').classList.remove('on');
 $('dlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').classList.remove('on'); });
 $('dlgF').addEventListener('submit', e => {
   e.preventDefault();
-  const id = $('dlg').dataset.id, v = {name:$('cName').value.trim(),plate:$('cPlate').value.trim(),km:+$('cKm').value||0};
+  const id = $('dlg').dataset.id, v = {name:$('cName').value.trim(),plate:$('cPlate').value.trim(),km:+$('cKm').value||0,year:$('cYear').value.trim(),color:$('cColor').value.trim(),vin:$('cVin').value.trim().toUpperCase()};
   if (id) Object.assign(S.cars.find(c => c.id === id), v); else { const n = {id:uid(),...v}; S.cars.push(n); cur = n.id; }
   $('dlg').classList.remove('on'); save(); resetLog();
 });
@@ -587,37 +595,69 @@ const scanErr = e => ({not_granted:'لم يُسمح للصفحة باستخدا�
 function applyScan(r, img){
   const n = v => { const x = Number(String(v ?? '').replace(/[^\d.]/g, '')); return x > 0 ? Math.round(x*100)/100 : 0; };
   const d = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-  if (!r || typeof r !== 'object' || r.kind === 'unknown' || !(n(r.km) || d(r.expiry) || n(r.cost) || d(r.date))){
+  const t = (v, m) => String(v ?? '').trim().slice(0, m || 40);
+  const rc = r && r.car && typeof r.car === 'object' ? r.car : {};
+  const cd = {make:t(rc.make), model:t(rc.model), year:t(rc.year).replace(/\D/g,'').slice(0,4), color:t(rc.color), plate:t(rc.plate), vin:t(rc.vin).replace(/\s/g,'').toUpperCase()};
+  const hasCar = Object.values(cd).some(Boolean);
+  const hasForm = r && (n(r.km) || d(r.expiry) || n(r.cost) || d(r.date));
+  if (!r || typeof r !== 'object' || (!hasCar && !hasForm && !(r.kind === 'info' && r.summary))){
     showScan(img + '<div></div>', 'err');
     $('scanOut').lastChild.textContent = (r && r.summary ? r.summary + ' — ' : '') + 'لم أجد معلومات واضحة. جرّب صورة أقرب وأوضح.';
     return;
   }
-  if (r.kind === 'document'){
-    tab(false);
+  let filled = false;
+  if (r.kind === 'document' && (d(r.expiry) || r.docKind)){
+    tab(false); filled = true;
     const k = DOCS.includes(r.docKind) ? r.docKind : 'أخرى';
     $('dKind').value = k; $('dOtherWrap').hidden = k !== 'أخرى';
-    if (k === 'أخرى') $('dOther').value = String(r.docName || '').slice(0,40);
+    if (k === 'أخرى') $('dOther').value = t(r.docName);
     if (d(r.expiry)) $('dExp').value = r.expiry;
-    if (r.note) $('dNote').value = String(r.note).slice(0,80);
-  } else {
-    tab(true);
-    if (r.kind === 'maintenance' && TYPES.some(t => t.k === r.type)) setType(r.type);
+    if (r.note) $('dNote').value = t(r.note, 80);
+  } else if (hasForm && r.kind !== 'car' && r.kind !== 'info'){
+    tab(true); filled = true;
+    if (r.kind === 'maintenance' && TYPES.some(x => x.k === r.type)) setType(r.type);
     if (d(r.date)) $('lDate').value = r.date;
     if (n(r.km)) $('lKm').value = Math.round(n(r.km));
     suggest();
     if (n(r.cost)) $('lCost').value = n(r.cost);
-    if (r.shop) $('lShop').value = String(r.shop).slice(0,60);
-    if (r.note) $('lNote').value = String(r.note).slice(0,120);
+    if (r.shop) $('lShop').value = t(r.shop, 60);
+    if (r.note) $('lNote').value = t(r.note, 120);
     if (n(r.nextKm)) $('lNextKm').value = Math.round(n(r.nextKm));
     if (d(r.nextDate)) $('lNextDate').value = r.nextDate;
   }
-  const km = Math.round(n(r.km)), odo = km && r.kind !== 'document';
-  showScan(img + `<div><b>قرأت من الصورة:</b> <span id="sumT"></span><div class="hint" style="margin:2px 0 0">عبّأت الخانات، راجعها ثم اضغط حفظ.</div>${odo ? `<div class="acts"><button type="button" class="btn ghost" id="odoOnly">حفظها كقراءة للعداد فقط</button></div>` : ''}</div>`);
+  const km = Math.round(n(r.km)), odo = km && filled && r.kind !== 'document';
+  const np = x => String(x || '').replace(/\s+/g, '');
+  const match = cd.plate ? S.cars.find(c => np(c.plate) && np(c.plate) === np(cd.plate)) : null;
+  const cname = [cd.make, cd.model].filter(Boolean).join(' ');
+  let acts = '';
+  if (odo) acts += '<button type="button" class="btn ghost" id="odoOnly">حفظ العداد فقط</button>';
+  if (hasCar){
+    if (match && match.id !== cur) acts += '<button type="button" class="btn ghost" id="carSw"></button>';
+    else acts += '<button type="button" class="btn ghost" id="carUpd"></button>';
+    if (!match) acts += '<button type="button" class="btn ghost" id="carNew">إضافة كسيارة جديدة</button>';
+  }
+  showScan(img + `<div><b>قرأت من الصورة:</b> <span id="sumT"></span><span class="det" id="carT"></span><span class="det" id="advT"></span>
+    <div class="hint" style="margin:2px 0 0" id="hintT"></div><div class="acts" id="actsT">${acts}</div></div>`);
   $('sumT').textContent = r.summary || (km ? 'العداد ' + num(km) + ' كم' : '');
+  $('carT').textContent = hasCar ? [cname, cd.year, cd.color, cd.plate ? 'لوحة ' + cd.plate : '', cd.vin ? 'الهيكل ' + cd.vin : ''].filter(Boolean).join(' · ') : '';
+  $('advT').textContent = r.advice ? t(r.advice, 400) : '';
+  $('hintT').textContent = filled ? 'عبّأت الخانات، راجعها ثم اضغط حفظ.' : hasCar ? 'اختر ماذا تفعل ببيانات السيارة:' : '';
+  const done = msg => { $('actsT').textContent = '✓ ' + msg; };
+  const setCar = c => { if (cname) c.name = cname; for (const k of ['plate','year','color','vin']) if (cd[k]) c[k] = cd[k]; if (km > (c.km || 0)) c.km = km; };
   if (odo) $('odoOnly').onclick = () => {
     const c = car(), old = c.km; c.km = km; save();
     $('addDlg').classList.remove('on'); $('scanOut').hidden = true;
     toast('حُدّث العداد إلى ' + num(km) + ' كم', () => { c.km = old; });
+  };
+  if ($('carSw')){ $('carSw').textContent = 'هذه ' + match.name + ' — انتقل إليها'; $('carSw').onclick = () => { cur = match.id; save(); done('انتقلت إلى ' + match.name); }; }
+  if ($('carUpd')){ $('carUpd').textContent = 'حفظ في بيانات «' + car().name + '»'; $('carUpd').onclick = () => {
+    const c = car(), old = JSON.stringify(c); setCar(c); save(); done('حُفظت بيانات السيارة');
+    toast('حُدّثت بيانات السيارة', () => { const o = JSON.parse(old); for (const k in c) delete c[k]; Object.assign(c, o); });
+  }; }
+  if ($('carNew')) $('carNew').onclick = () => {
+    const c = {id:uid(), name:'سيارة جديدة', plate:'', km:0}; setCar(c); S.cars.push(c); const prev = cur; cur = c.id; save();
+    done('أُضيفت ' + c.name + ' واخترتها');
+    toast('أُضيفت سيارة: ' + c.name, () => { S.cars = S.cars.filter(x => x.id !== c.id); cur = prev; });
   };
 }
 /* بدون Claude: قراءة أرقام العداد بمكتبة Tesseract (تعمل في المتصفح، تحتاج إنترنت أول مرة) */
