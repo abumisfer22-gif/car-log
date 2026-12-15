@@ -196,6 +196,30 @@ footer{height:96px}.toast{bottom:88px}
 .fab.cam[hidden]{display:none}
 .cinfo{margin:10px 0 0;color:#a9cbc6;font-size:13.5px;overflow-wrap:anywhere}
 .scanout .det{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+
+/* compact list */
+.entry{grid-template-columns:auto minmax(0,1fr)!important;gap:12px;align-items:center}
+.eh{display:flex;align-items:center;gap:8px}.eh h3{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eh .cost{font:700 15px "Almarai";white-space:nowrap}.eh .cost small{display:inline;font-size:12px;color:var(--mute);font-weight:400}
+.eh .x{width:28px;height:28px;font-size:18px;margin-inline-end:-6px;flex:none}
+.note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;gap:8px}.bar>input{flex:1;min-width:0}.bar>select{flex:0 0 38%;min-width:0}
+@media(max-width:600px){
+ .tiles{gap:6px;margin-top:-38px}.tile{padding:7px 11px;border-radius:12px}.tile small{font-size:11.5px}.tile b{font-size:15px;margin-top:1px}
+ .alerts{margin-top:10px;gap:6px}.al{padding:6px 10px;gap:10px;border-radius:12px;border-inline-start-width:4px}
+ .al .st{width:32px;height:32px;font-size:9.5px;border-width:2px}.al>div:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.al b{font-size:14.5px}.al p{font-size:12.5px}
+ .sec{margin-top:12px!important;padding-top:0!important}
+ .tabs.main{margin-bottom:8px;padding:3px}.tabs.main button{min-height:38px;padding:6px}
+ .bar{margin-bottom:2px}.bar>input,.bar>select{min-height:40px;padding-block:6px;font-size:14px}
+ .month{font-size:14px;margin:12px 0 -4px}
+ .entry{padding:9px 11px;margin-top:7px;border-radius:13px;gap:10px}
+ .entry .ic{width:36px;height:36px;border-radius:11px}.entry .ic svg{width:19px;height:19px}
+ .entry h3{font-size:16.5px}.meta{font-size:12.5px;gap:0 10px;margin-top:0}.note{font-size:13px;margin-top:2px}
+ .next{font-size:11.5px;margin-top:4px;padding:1px 9px;gap:4px}
+ .sample{font-size:12px;margin:10px 0 0}
+ main.sec{padding-bottom:84px}
+ .docs{gap:7px}.doc{padding:8px 12px;gap:12px;border-radius:13px}.ring{width:50px;height:50px}.ring span{font-size:12.5px}.ring span small{font-size:9.5px}.doc b{font-size:16.5px}.doc .x{top:50%;transform:translateY(-50%);width:30px;height:30px;font-size:18px}
+}
 </style>
 </head>
 <body>
@@ -463,10 +487,9 @@ function render(){
   $('log').innerHTML = logs.length ? logs.map(l => {
     const t = T(l.type), nx = [l.nextKm?'عند '+num(l.nextKm)+' كم':'', l.nextDate?fmtD(l.nextDate):''].filter(Boolean).join(' أو ');
     const m = fmtM(l.date), mh = m !== lastM ? `<div class="month">${esc(m)}</div>` : ''; lastM = m;
-    return `${mh}<div class="entry" style="--tc:${t.c}"><div class="ic">${icon(t.i)}</div><div><h3>${esc(t.n)}</h3>
+    return `${mh}<div class="entry" style="--tc:${t.c}"><div class="ic">${icon(t.i)}</div><div class="eb"><div class="eh"><h3>${esc(t.n)}</h3>${l.cost?`<span class="cost">${num(l.cost)} <small>ريال</small></span>`:''}<button class="x" data-del-log="${esc(l.id)}" aria-label="حذف">×</button></div>
       <div class="meta"><span>${esc(fmtD(l.date))}</span><span>${num(l.km)} كم</span>${l.shop?`<span>${esc(l.shop)}</span>`:''}</div>
-      ${l.note?`<div class="note">${esc(l.note)}</div>`:''}${nx?`<span class="next">${icon('M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',14)}القادم: ${esc(nx)}</span>`:''}</div>
-      <div class="cost">${l.cost?num(l.cost)+'<small>ريال</small>':''}<button class="x" data-del-log="${esc(l.id)}" aria-label="حذف">×</button></div></div>`;
+      ${l.note?`<div class="note">${esc(l.note)}</div>`:''}${nx?`<span class="next">${icon('M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',13)}القادم: ${esc(nx)}</span>`:''}</div></div>`;
   }).join('') : '<div class="empty">لا توجد سجلات بعد. اضغط «+ إضافة» لتسجيل أول عملية صيانة.</div>';
   const sum = logs.reduce((s,l) => s + (+l.cost||0), 0);
   $('total').textContent = logs.length ? '('+logs.length+')' : '';
