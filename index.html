@@ -220,6 +220,35 @@ footer{height:96px}.toast{bottom:88px}
  main.sec{padding-bottom:84px}
  .docs{gap:7px}.doc{padding:8px 12px;gap:12px;border-radius:13px}.ring{width:50px;height:50px}.ring span{font-size:12.5px}.ring span small{font-size:9.5px}.doc b{font-size:16.5px}.doc .x{top:50%;transform:translateY(-50%);width:30px;height:30px;font-size:18px}
 }
+
+/* new: fuel, expenses, invoices, report */
+.scan.off{display:none!important}
+.tabs.main button{padding-inline:4px;white-space:nowrap}
+.fsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.fsum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:var(--sh)}
+.fsum small{display:block;color:var(--mute);font-size:12px}.fsum b{font:800 17px "Almarai";white-space:nowrap}.fsum b small{display:inline;font-size:11px;font-weight:400}
+.pace{color:var(--mute);font-size:13px;margin:4px 2px 0}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ok)}
+.inv{display:flex;align-items:center;gap:10px;margin-top:12px}.inv .btn{min-height:42px;font-size:14px}.inv img{width:52px;height:52px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.x.clip{width:28px;height:28px;flex:none;display:grid;place-items:center;opacity:.45}.x.clip.on{opacity:1;color:var(--ok)}
+.imgp{width:min(640px,100%)!important;position:relative;padding-top:48px}.imgp img{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:var(--field)}
+.expY{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.expY button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 14px;font:inherit;cursor:pointer}.expY button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:transparent}
+.ecard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh);margin-bottom:10px}
+.ecard h3{font-size:15px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.etot{font:800 26px "Almarai"}.etot small{font-size:14px;font-weight:400;color:var(--mute)}
+.erow{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.erow i{display:block;height:12px;border-radius:0;border-start-end-radius:4px;border-end-end-radius:4px;background:var(--c);min-width:3px}
+.erow span:last-child{font-weight:700;white-space:nowrap;font-size:13px}
+.mchart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;align-items:end;height:120px;padding-top:16px}
+.mchart div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.mchart i{display:block;width:70%;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px}
+.mchart div.z i{background:var(--line)}
+.mchart b{position:absolute;font-size:10px;color:var(--mute);font-weight:400;white-space:nowrap}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;text-align:center;font-size:10.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:3px}
+#repDlg .panel{width:min(820px,100%);max-height:94vh;overflow:auto;padding:0;background:#fff;color:#141818}
+.ract{position:sticky;top:0;display:flex;gap:8px;align-items:center;padding:10px 12px;background:#f5f3ee;border-bottom:1px solid #e7e3da;z-index:1}.ract .btn{min-height:40px;font-size:14px;padding:6px 14px}.ract .btn.ghost{color:#141818}.ract .x{margin-inline-start:auto;color:#66706e}
+@media print{body>*:not(#repDlg){display:none!important}#repDlg{position:static!important;display:block!important;background:none!important;padding:0!important;backdrop-filter:none!important}#repDlg .panel{max-height:none;overflow:visible;box-shadow:none;border:0;width:auto}.noprint{display:none!important}}
+@media(max-width:600px){.fsum b{font-size:15px}.fsum div{padding:7px 9px}.tabs.main button{font-size:14px}.tabs.main small{display:none}}
 </style>
 </head>
 <body>
@@ -258,8 +287,10 @@ footer{height:96px}.toast{bottom:88px}
   <div class="alerts" id="alerts"></div>
   <main class="sec">
     <div class="tabs main" role="tablist">
-      <button role="tab" id="vLog" aria-selected="true">سجل الصيانة <small id="total"></small></button>
+      <button role="tab" id="vLog" aria-selected="true">الصيانة <small id="total"></small></button>
       <button role="tab" id="vDoc" aria-selected="false">الوثائق <small id="docN"></small></button>
+      <button role="tab" id="vFuel" aria-selected="false">البنزين</button>
+      <button role="tab" id="vExp" aria-selected="false">المصاريف</button>
     </div>
     <div id="paneLog">
       <div class="bar">
@@ -269,6 +300,8 @@ footer{height:96px}.toast{bottom:88px}
       <div class="tl" id="log"></div>
     </div>
     <div id="paneDoc" hidden><div class="docs" id="docs"></div></div>
+    <div id="paneFuel" hidden><div class="fsum" id="fuelSum"></div><div class="tl" id="fuel"></div></div>
+    <div id="paneExp" hidden><div id="exp"></div></div>
     <p class="sample" id="sampleNote" hidden>البيانات الظاهرة مثال للتجربة. احذفها من الإعدادات ← مسح كل البيانات.</p>
   </main>
   <footer></footer>
@@ -286,7 +319,8 @@ footer{height:96px}.toast{bottom:88px}
       <div class="scanout" id="scanOut" role="status" hidden></div>
       <div class="tabs" role="tablist">
         <button role="tab" id="tLog" aria-selected="true">صيانة</button>
-        <button role="tab" id="tDoc" aria-selected="false">وثيقة / انتهاء</button>
+        <button role="tab" id="tDoc" aria-selected="false">وثيقة</button>
+        <button role="tab" id="tFuel" aria-selected="false">بنزين</button>
       </div>
       <form id="fLog">
         <input type="hidden" id="lType" value="oil">
@@ -307,6 +341,7 @@ footer{height:96px}.toast{bottom:88px}
           </div>
           <p class="hint">يُقترح تلقائياً حسب النوع، ويمكنك تعديله أو مسحه.</p>
         </div>
+        <div class="inv"><button type="button" class="btn ghost" id="invBtn">إرفاق صورة الفاتورة</button><img id="invPrev" alt="" hidden><input type="file" id="invIn" accept="image/*" hidden></div>
         <button class="btn w">حفظ في السجل</button>
       </form>
       <form id="fDoc" hidden>
@@ -317,6 +352,23 @@ footer{height:96px}.toast{bottom:88px}
         <label for="dNote">ملاحظات</label><input id="dNote" placeholder="رقم الوثيقة أو الشركة">
         <p class="hint">إذا كانت الوثيقة مسجلة من قبل لنفس السيارة، يُحدَّث تاريخها بدلاً من التكرار.</p>
         <button class="btn w">حفظ التاريخ</button>
+      </form>
+      <form id="fFuel" hidden>
+        <div class="two">
+          <div><label for="uDate">التاريخ</label><input type="date" id="uDate" required></div>
+          <div><label for="uKm">العداد (كم)</label><input type="text" autocomplete="off" id="uKm" inputmode="numeric" required></div>
+        </div>
+        <div class="two">
+          <div><label for="uLit">اللترات</label><input type="text" autocomplete="off" id="uLit" inputmode="decimal" required></div>
+          <div><label for="uCost">المبلغ (ريال)</label><input type="text" autocomplete="off" id="uCost" inputmode="decimal"></div>
+        </div>
+        <div class="two">
+          <div><label for="uGrade">النوع</label><select id="uGrade"><option>91</option><option>95</option><option>ديزل</option></select></div>
+          <div><label for="uSt">المحطة</label><input id="uSt"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="uFull" checked> عبّيت الخزان فل</label>
+        <p class="hint">التعبئة الفل تخلّي حساب الاستهلاك (كم لكل لتر) دقيق.</p>
+        <button class="btn w">حفظ التعبئة</button>
       </form>
 </div></div>
 <div class="dlg sheet" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="panel">
@@ -329,6 +381,8 @@ footer{height:96px}.toast{bottom:88px}
         <label>الإشعارات</label>
         <button type="button" class="btn ghost w" style="margin-top:0" id="notif">تفعيل إشعارات التنبيه</button>
         <a class="btn ghost w" id="apk" style="margin-top:8px;text-decoration:none;color:var(--ink);text-align:center" href="https://github.com/abumisfer22-gif/car-log/releases/latest/download/car-log.apk">تنزيل تطبيق الأندرويد (APK)</a>
+        <label>التقرير</label>
+        <button type="button" class="btn ghost w" style="margin-top:0" data-report>تقرير السيارة (للبيع أو الورشة)</button>
         <label>ملف النسخة الاحتياطية</label>
         <div class="two">
           <button type="button" class="btn ghost" id="dl">تنزيل ملف</button>
@@ -349,6 +403,16 @@ footer{height:96px}.toast{bottom:88px}
   <div class="two" style="margin-top:16px"><button class="btn">حفظ</button><button type="button" class="btn ghost" id="dlgX">إلغاء</button></div>
   <button type="button" class="btn ghost w" id="dlgDel" hidden>حذف هذه السيارة وسجلها</button>
 </form></div>
+<div class="dlg" id="imgDlg" role="dialog" aria-modal="true" aria-label="صورة الفاتورة"><div class="panel imgp">
+  <button type="button" class="x close" data-close aria-label="إغلاق">×</button>
+  <img id="imgV" alt="صورة الفاتورة">
+  <div class="two"><button type="button" class="btn ghost" id="imgChg">تغيير الصورة</button><button type="button" class="btn ghost" id="imgDel">حذف الصورة</button></div>
+</div></div>
+<input type="file" id="attIn" accept="image/*" hidden>
+<div class="dlg" id="repDlg" role="dialog" aria-modal="true" aria-label="تقرير السيارة"><div class="panel">
+  <div class="ract noprint"><button type="button" class="btn" id="repPrint">حفظ PDF / طباعة</button><button type="button" class="btn ghost" id="repShare">مشاركة</button><button type="button" class="x" data-close aria-label="إغلاق">×</button></div>
+  <div id="repBody" class="report"></div>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="undo">تراجع</button></div>
 
 <script>
@@ -379,6 +443,9 @@ const TYPES = [
   {k:'other',n:'أخرى',s:'أخرى',c:'#64748b',km:0,m:0,i:'M6 12h12M12 6v12'}
 ];
 const T = k => TYPES.find(t => t.k === k) || TYPES.at(-1);
+const FUEL = {c:'#be123c', i:'M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M4 10h10M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3'};
+const CLIP = 'M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8';
+function norm(x){ for (const k of ['logs','docs','fuel','odo']) x[k] = x[k] || []; x.settings = x.settings || {days:30,km:500}; return x; }
 const DOCS = ['الاستمارة','التأمين','الفحص الدوري','رخصة القيادة','تفويض القيادة','أخرى'];
 
 function sample(){
@@ -394,19 +461,29 @@ function sample(){
       {id:uid(),car:c,kind:'التأمين',exp:addD(18),note:''},
       {id:uid(),car:c,kind:'الفحص الدوري',exp:addD(-4),note:''}
     ],
-    settings:{days:30,km:500},sample:true,updated:0};
+    fuel:[
+      {id:uid(),car:c,date:addD(-34),km:47150,liters:50,cost:116,grade:'91',station:'',full:true},
+      {id:uid(),car:c,date:addD(-21),km:47640,liters:45,cost:105,grade:'91',station:'',full:true},
+      {id:uid(),car:c,date:addD(-9),km:48020,liters:34,cost:79,grade:'91',station:'',full:true}
+    ],
+    odo:[], settings:{days:30,km:500},sample:true,updated:0};
 }
 
 let S = null;
 try { S = JSON.parse(localStorage.getItem('carlog-v1')); } catch(e){}
 if (!S || !S.cars?.length) S = sample();
-S.settings = S.settings || {days:30,km:500};
+norm(S);
 let cur = S.cur && S.cars.some(c=>c.id===S.cur) ? S.cur : S.cars[0].id;
 let lastDel = null;
 const NAT = window.Capacitor?.isNativePlatform?.() ? Capacitor.Plugins : null;
 
+function noteOdo(){
+  const t = ymd(today());
+  S.cars.forEach(c => { if (!c.km) return; const o = S.odo.filter(x => x.car === c.id).at(-1);
+    if (o && o.km === c.km) return; if (o && o.d === t) o.km = c.km; else S.odo.push({car:c.id, d:t, km:c.km}); });
+}
 function save(){
-  S.updated = Date.now(); S.cur = cur;
+  noteOdo(); S.updated = Date.now(); S.cur = cur;
   try { localStorage.setItem('carlog-v1', JSON.stringify(S)); } catch(e){}
   render();
   if (NAT) planNotes();
@@ -415,16 +492,30 @@ function save(){
 const car = () => S.cars.find(c => c.id === cur);
 const icon = (p,z=24) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
 const carLogs = () => S.logs.filter(l => l.car === cur);
+const carFuel = () => S.fuel.filter(f => f.car === cur);
+/* average km per day, from every dated odometer reading of the car */
+function pace(id = cur){
+  const P = [...S.logs.filter(l => l.car === id).map(l => [l.date, +l.km]), ...S.fuel.filter(f => f.car === id).map(f => [f.date, +f.km]), ...S.odo.filter(o => o.car === id).map(o => [o.d, +o.km])]
+    .filter(x => x[0] && x[1] > 0).sort((a,b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
+  if (!P.length) return null;
+  const last = P.at(-1), lim = ymd(new Date(parse(last[0]) - 365*864e5)), first = P.find(x => x[0] >= lim);
+  const days = (parse(last[0]) - parse(first[0]))/864e5, dk = last[1] - first[1];
+  return {d:last[0], km:last[1], rate: days >= 14 && dk > 0 ? dk/days : 0};
+}
+const predict = (nextKm, p) => p && p.rate && nextKm ? ymd(new Date(parse(p.d).getTime() + Math.max(0, nextKm - p.km)/p.rate*864e5)) : '';
 function latestByType(){ const o = {}; carLogs().forEach(l => { if (!o[l.type] || l.date > o[l.type].date) o[l.type] = l; }); return o; }
 
 function alertsFor(){
-  const c = car(), out = [], D = +S.settings.days||30, K = +S.settings.km||500;
+  const c = car(), out = [], D = +S.settings.days||30, K = +S.settings.km||500, p = pace();
+  let kmItems = 0;
   Object.values(latestByType()).forEach(l => {
     let lvl = 0, why = [];
     if (l.nextDate){ const d = daysTo(l.nextDate); if (d < 0){lvl=2;why.push('تأخر '+(-d)+' يوم')} else if (d <= D){lvl=Math.max(lvl,1);why.push(d===0?'اليوم':'بعد '+d+' يوم')} }
-    if (l.nextKm){ const r = l.nextKm - c.km; if (r < 0){lvl=2;why.push('تجاوز بـ '+num(-r)+' كم')} else if (r <= K){lvl=Math.max(lvl,1);why.push('باقي '+num(r)+' كم')} }
+    if (l.nextKm){ kmItems++; const r = l.nextKm - c.km; if (r < 0){lvl=2;why.push('تجاوز بـ '+num(-r)+' كم')} else if (r <= K){lvl=Math.max(lvl,1);why.push('باقي '+num(r)+' كم')}
+      else if (p?.rate){ const d = daysTo(predict(l.nextKm, p)); if (d <= D){ lvl=Math.max(lvl,1); why.push(d <= 0 ? 'متوقع أنك وصلت '+num(l.nextKm)+' كم — حدّث العداد' : 'متوقع بعد '+d+' يوم تقريباً'); } } }
     if (lvl) out.push({lvl,t:T(l.type).n,w:why.join(' · ')});
   });
+  if (kmItems && p && daysTo(p.d) < -45) out.push({lvl:1,t:'تحديث العداد',w:'آخر قراءة قبل '+(-daysTo(p.d))+' يوم — اضغط على العداد'});
   S.docs.filter(d => d.car === cur).forEach(d => {
     const n = daysTo(d.exp);
     if (n < 0) out.push({lvl:2,t:d.kind,w:'منتهية منذ '+(-n)+' يوم'});
@@ -434,10 +525,10 @@ function alertsFor(){
 }
 
 function nextDue(){
-  const c = car(), list = [];
+  const c = car(), list = [], p = pace();
   Object.values(latestByType()).forEach(l => {
     if (l.nextDate) list.push({t:T(l.type).s, d:daysTo(l.nextDate), lab:fmtD(l.nextDate)});
-    if (l.nextKm) list.push({t:T(l.type).s, d:(l.nextKm - c.km)/50, lab:'عند '+num(l.nextKm)+' كم'});
+    if (l.nextKm){ const pd = l.nextKm > c.km && predict(l.nextKm, p); list.push({t:T(l.type).s, d:pd ? daysTo(pd) : (l.nextKm - c.km)/50, lab:'عند '+num(l.nextKm)+' كم' + (pd ? ' ≈ '+fmtD(pd) : '')}); }
   });
   S.docs.filter(d => d.car === cur).forEach(d => list.push({t:d.kind, d:daysTo(d.exp), lab:fmtD(d.exp)}));
   return list.sort((a,b) => a.d - b.d)[0];
@@ -466,10 +557,10 @@ function render(){
   $('cinfo').textContent = ci; $('cinfo').hidden = !ci;
 
   const yr = String(today().getFullYear()), L = carLogs();
-  const spent = L.filter(l => l.date.startsWith(yr)).reduce((s,l) => s + (+l.cost||0), 0);
+  const spent = [...L, ...carFuel()].filter(l => l.date.startsWith(yr)).reduce((s,l) => s + (+l.cost||0), 0);
   const last = [...L].sort((a,b) => b.date.localeCompare(a.date))[0], nd = nextDue();
   $('tiles').innerHTML = [
-    ['مصروف '+yr, num(spent)+' ريال', L.length+' عملية مسجلة'],
+    ['مصروف '+yr, num(spent)+' ريال', 'صيانة وبنزين'],
     ['آخر صيانة', last ? T(last.type).s : '—', last ? fmtD(last.date) : 'لا يوجد'],
     ['أقرب موعد', nd ? nd.t : '—', nd ? nd.lab : 'لا مواعيد'],
     ['العداد الحالي', num(c.km)+' كم', c.plate ? 'لوحة '+c.plate : c.name]
@@ -483,11 +574,12 @@ function render(){
   const q = $('q').value.trim(), ft = $('fType').value;
   const logs = L.filter(l => (!ft || l.type === ft) && (!q || (l.note+' '+l.shop+' '+T(l.type).n).includes(q)))
     .sort((a,b) => b.date.localeCompare(a.date) || b.km - a.km);
-  let lastM = '';
+  let lastM = ''; const lt = latestByType(), pc = pace();
   $('log').innerHTML = logs.length ? logs.map(l => {
-    const t = T(l.type), nx = [l.nextKm?'عند '+num(l.nextKm)+' كم':'', l.nextDate?fmtD(l.nextDate):''].filter(Boolean).join(' أو ');
+    const t = T(l.type), pd = lt[l.type] === l && l.nextKm > c.km ? predict(l.nextKm, pc) : '';
+    const nx = [l.nextKm?'عند '+num(l.nextKm)+' كم'+(pd?' (≈ '+fmtD(pd)+')':''):'', l.nextDate?fmtD(l.nextDate):''].filter(Boolean).join(' أو ');
     const m = fmtM(l.date), mh = m !== lastM ? `<div class="month">${esc(m)}</div>` : ''; lastM = m;
-    return `${mh}<div class="entry" style="--tc:${t.c}"><div class="ic">${icon(t.i)}</div><div class="eb"><div class="eh"><h3>${esc(t.n)}</h3>${l.cost?`<span class="cost">${num(l.cost)} <small>ريال</small></span>`:''}<button class="x" data-del-log="${esc(l.id)}" aria-label="حذف">×</button></div>
+    return `${mh}<div class="entry" style="--tc:${t.c}"><div class="ic">${icon(t.i)}</div><div class="eb"><div class="eh"><h3>${esc(t.n)}</h3>${l.cost?`<span class="cost">${num(l.cost)} <small>ريال</small></span>`:''}<button class="x clip${l.img?' on':''}" data-img="${esc(l.id)}" aria-label="${l.img?'عرض الفاتورة':'إرفاق فاتورة'}" title="${l.img?'عرض الفاتورة':'إرفاق فاتورة'}">${icon(CLIP,16)}</button><button class="x" data-del-log="${esc(l.id)}" aria-label="حذف">×</button></div>
       <div class="meta"><span>${esc(fmtD(l.date))}</span><span>${num(l.km)} كم</span>${l.shop?`<span>${esc(l.shop)}</span>`:''}</div>
       ${l.note?`<div class="note">${esc(l.note)}</div>`:''}${nx?`<span class="next">${icon('M12 7v5l3 2M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z',13)}القادم: ${esc(nx)}</span>`:''}</div></div>`;
   }).join('') : '<div class="empty">لا توجد سجلات بعد. اضغط «+ إضافة» لتسجيل أول عملية صيانة.</div>';
@@ -504,6 +596,7 @@ function render(){
       <button class="x" data-del-doc="${esc(d.id)}" aria-label="حذف">×</button></div>`;
   }).join('') : '<div class="empty">اضغط «+ إضافة» لإضافة تاريخ انتهاء الاستمارة أو التأمين أو الفحص.</div>';
   $('docN').textContent = docs.length ? '('+docs.length+')' : '';
+  renderFuel(); renderExp();
   $('sampleNote').hidden = !S.sample;
   $('sDays').value = S.settings.days; $('sKm').value = S.settings.km;
 }
@@ -514,7 +607,9 @@ function suggest(){
   $('lNextKm').value = t.km && k ? k + t.km : '';
   $('lNextDate').value = t.m && d ? addM(d, t.m) : '';
 }
-function resetLog(){ $('fLog').reset(); $('lDate').value = ymd(today()); $('lKm').value = car().km || ''; setType('oil'); }
+function resetLog(){ $('fLog').reset(); $('lDate').value = ymd(today()); $('lKm').value = car().km || ''; setType('oil'); invImg = null; $('invPrev').hidden = true; $('invBtn').textContent = 'إرفاق صورة الفاتورة';
+  $('fFuel').reset(); $('uDate').value = ymd(today()); $('uKm').value = ''; const lf = carFuel().sort((a,b) => b.date.localeCompare(a.date))[0]; if (lf) $('uGrade').value = lf.grade || '91'; }
+let invImg = null;
 
 function toast(msg, undo){
   lastDel = undo; $('toastT').textContent = msg; $('undo').hidden = !undo; $('toast').classList.add('on');
@@ -541,12 +636,15 @@ $('dKind').innerHTML = DOCS.map(d => `<option>${d}</option>`).join('');
 $('dKind').addEventListener('change', () => $('dOtherWrap').hidden = $('dKind').value !== 'أخرى');
 $('q').addEventListener('input', render); $('fType').addEventListener('change', render);
 
-const tab = log => { $('tLog').setAttribute('aria-selected', log); $('tDoc').setAttribute('aria-selected', !log); $('fLog').hidden = !log; $('fDoc').hidden = log; };
-$('tLog').onclick = () => tab(true); $('tDoc').onclick = () => tab(false);
+const tab = k => { k = k === true ? 'log' : k === false ? 'doc' : k;
+  [['log','tLog','fLog'],['doc','tDoc','fDoc'],['fuel','tFuel','fFuel']].forEach(([n,t,f]) => { $(t).setAttribute('aria-selected', n === k); $(f).hidden = n !== k; });
+  $('scanBar').classList.toggle('off', k === 'fuel'); };
+$('tLog').onclick = () => tab('log'); $('tDoc').onclick = () => tab('doc'); $('tFuel').onclick = () => tab('fuel');
 
 $('fLog').addEventListener('submit', e => {
   e.preventDefault();
   const l = {id:uid(),car:cur,type:$('lType').value,date:$('lDate').value,km:+$('lKm').value,cost:+$('lCost').value||0,shop:$('lShop').value.trim(),note:$('lNote').value.trim(),nextKm:+$('lNextKm').value||'',nextDate:$('lNextDate').value};
+  if (invImg){ l.img = 1; IDB.put(l.id, invImg).catch(() => toast('تعذّر حفظ صورة الفاتورة')); }
   S.logs.push(l); S.sample = false;
   if (l.km > (car().km||0)) car().km = l.km;
   save(); resetLog(); $('addDlg').classList.remove('on'); showView('log'); toast('أُضيف: ' + T(l.type).n);
@@ -566,6 +664,10 @@ document.addEventListener('click', e => {
   else if (b.dataset.car){ if (b.dataset.car === cur) openCar(cur); else { cur = b.dataset.car; save(); resetLog(); } }
   else if (b.id === 'addCar') openCar(null);
   else if (b.dataset.delLog){ const i = S.logs.findIndex(l => l.id === b.dataset.delLog); const [x] = S.logs.splice(i,1); save(); toast('حُذف السجل', () => S.logs.push(x)); }
+  else if (b.dataset.delFuel){ const i = S.fuel.findIndex(f => f.id === b.dataset.delFuel); const [x] = S.fuel.splice(i,1); save(); toast('حُذفت التعبئة', () => S.fuel.push(x)); }
+  else if (b.dataset.img) openImg(b.dataset.img);
+  else if ('report' in b.dataset) openReport();
+  else if (b.dataset.y){ expY = b.dataset.y; renderExp(); }
   else if (b.dataset.delDoc){ const i = S.docs.findIndex(d => d.id === b.dataset.delDoc); const [x] = S.docs.splice(i,1); save(); toast('حُذفت الوثيقة', () => S.docs.push(x)); }
 });
 $('undo').onclick = () => { if (lastDel){ lastDel(); lastDel = null; save(); } $('toast').classList.remove('on'); };
@@ -581,7 +683,7 @@ $('dlgF').addEventListener('submit', e => {
 });
 $('dlgDel').onclick = () => {
   const id = $('dlg').dataset.id, snap = JSON.stringify(S);
-  S.cars = S.cars.filter(c => c.id !== id); S.logs = S.logs.filter(l => l.car !== id); S.docs = S.docs.filter(d => d.car !== id);
+  S.cars = S.cars.filter(c => c.id !== id); for (const k of ['logs','docs','fuel','odo']) S[k] = S[k].filter(l => l.car !== id);
   cur = S.cars[0].id; $('dlg').classList.remove('on'); save(); resetLog();
   toast('حُذفت السيارة', () => { S = JSON.parse(snap); cur = id; });
 };
@@ -590,8 +692,9 @@ $('dlgDel').onclick = () => {
 const openD = id => { $(id).classList.add('on'); const f = $(id).querySelector('input:not([type=hidden]),select,button'); f && f.focus({preventScroll:true}); };
 const closeD = () => document.querySelectorAll('.dlg.on').forEach(d => d.classList.remove('on'));
 let view = 'log';
-const showView = v => { view = v; $('vLog').setAttribute('aria-selected', v==='log'); $('vDoc').setAttribute('aria-selected', v==='doc'); $('paneLog').hidden = v!=='log'; $('paneDoc').hidden = v!=='doc'; };
-$('vLog').onclick = () => showView('log'); $('vDoc').onclick = () => showView('doc');
+const VIEWS = {log:['vLog','paneLog'], doc:['vDoc','paneDoc'], fuel:['vFuel','paneFuel'], exp:['vExp','paneExp']};
+const showView = v => { view = v; for (const [k,[b,p]] of Object.entries(VIEWS)){ $(b).setAttribute('aria-selected', k === v); $(p).hidden = k !== v; } };
+for (const [k,[b]] of Object.entries(VIEWS)) $(b).onclick = () => showView(k);
 $('tiles').onclick = e => { if (e.target.closest('.tile:last-child')) openCar(cur); };
 /* أرقام عربية: ١٢٣ تتحول تلقائياً إلى 123 في خانات الأرقام */
 document.addEventListener('input', e => {
@@ -607,7 +710,7 @@ const showScan = (html, cls) => { const o = $('scanOut'); o.className = 'scanout
 function enableScan(fn){ reader = fn; $('scanBar').hidden = false; $('camFab').hidden = false; }
 $('camBtn').onclick = () => $('camIn').click();
 $('galBtn').onclick = () => $('galIn').click();
-$('camFab').onclick = () => { tab(view === 'log'); $('scanOut').hidden = true; openD('addDlg'); $('camIn').click(); };
+$('camFab').onclick = () => { tab(view === 'doc' ? 'doc' : 'log'); $('scanOut').hidden = true; openD('addDlg'); $('camIn').click(); };
 const scanErr = e => ({not_granted:'لم يُسمح للصفحة باستخدام Claude لقراءة الصور.', sampling_disabled:'قراءة الصور غير متاحة لهذا الحساب.', rate_limited:'محاولات كثيرة، حاول بعد قليل.', image_rejected:'الصورة غير مدعومة أو كبيرة جداً، جرّب صورة أخرى.', refused:'تعذّرت قراءة هذه الصورة.', offline:'تحتاج اتصالاً بالإنترنت لقراءة الصورة.'})[e && e.code] || 'تعذّرت القراءة، حاول مرة أخرى.';
 ['camIn','galIn'].forEach(id => $(id).addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -703,23 +806,146 @@ enableScan(async f => {
     return {kind:'odometer', km, summary:'العداد ' + num(km) + ' كم — تأكد من الرقم قبل الحفظ'};
   } finally { w.terminate(); }
 });
-$('fab').onclick = () => { $('scanOut').hidden = true; tab(view==='log'); openD('addDlg'); };
+$('fab').onclick = () => { $('scanOut').hidden = true; tab(view === 'doc' ? 'doc' : view === 'fuel' ? 'fuel' : 'log'); openD('addDlg'); };
 $('gauge').onclick = e => { if (e.target.id !== 'odoEdit') openCar(cur); };
 document.querySelectorAll('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.classList.remove('on'); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); });
 document.addEventListener('click', e => { if (e.target.closest('#setBtn')){ $('backup').value = JSON.stringify(S); openD('setDlg'); } });
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('نُسخت البيانات'); } catch(e){ $('backup').select(); toast('حدّد النص وانسخه يدوياً'); } };
-$('restore').onclick = () => { try { const n = JSON.parse($('backup').value); if (!n.cars?.length) throw 0; const old = JSON.stringify(S); S = n; S.settings = S.settings || {days:30,km:500}; cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); } catch(e){ toast('النص غير صالح'); } };
-$('wipe').onclick = () => { const old = JSON.stringify(S); const c = {id:uid(),name:'سيارتي',plate:'',km:0}; S = {cars:[c],logs:[],docs:[],settings:S.settings,updated:0}; cur = c.id; save(); resetLog(); toast('مُسحت البيانات', () => { S = JSON.parse(old); cur = S.cars[0].id; }); };
+$('restore').onclick = () => { try { const n = JSON.parse($('backup').value); if (!n.cars?.length) throw 0; const old = JSON.stringify(S); S = n; norm(S); cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); } catch(e){ toast('النص غير صالح'); } };
+$('wipe').onclick = () => { const old = JSON.stringify(S); const c = {id:uid(),name:'سيارتي',plate:'',km:0}; S = {cars:[c],logs:[],docs:[],fuel:[],odo:[],settings:S.settings,updated:0}; cur = c.id; save(); resetLog(); toast('مُسحت البيانات', () => { S = JSON.parse(old); cur = S.cars[0].id; }); };
 
-function load(n){ if (!n || !n.cars?.length) throw 0; const old = JSON.stringify(S); S = n; S.settings = S.settings || {days:30,km:500}; cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); }
+function load(n){ if (!n || !n.cars?.length) throw 0; const im = n.imgs; delete n.imgs; if (im) for (const [k,v] of Object.entries(im)) IDB.put(k, v).catch(() => {}); const old = JSON.stringify(S); S = n; norm(S); cur = S.cars[0].id; save(); resetLog(); toast('تم الاسترجاع', () => { S = JSON.parse(old); cur = S.cars[0].id; }); }
 $('dl').onclick = async () => {
-  if (NAT){ try { const {uri} = await NAT.Filesystem.writeFile({path:'car-log-' + ymd(today()) + '.json', data:JSON.stringify(S,null,1), directory:'CACHE', encoding:'utf8'}); await NAT.Share.share({title:'نسخة سجل السيارة', files:[uri]}); } catch(e){ if (!/cancel/i.test(e?.message||'')) toast('تعذّر حفظ الملف'); } return; }
+  if (NAT){ try { const {uri} = await NAT.Filesystem.writeFile({path:'car-log-' + ymd(today()) + '.json', data:JSON.stringify({...S, imgs:await allImgs()}), directory:'CACHE', encoding:'utf8'}); await NAT.Share.share({title:'نسخة سجل السيارة', files:[uri]}); } catch(e){ if (!/cancel/i.test(e?.message||'')) toast('تعذّر حفظ الملف'); } return; }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({...S, imgs:await allImgs()})],{type:'application/json'}));
   a.download = 'سجل-السيارة-' + ymd(today()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 $('up').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { load(JSON.parse(await f.text())); } catch(_){ toast('الملف غير صالح'); } e.target.value = ''; };
+
+/* ===== invoice photos (kept in IndexedDB, not in localStorage) ===== */
+const IDB = (() => { let p;
+  const db = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('carlog-img', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = (mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction('img', mode), q = fn(t.objectStore('img')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+  return { get: k => run('readonly', st => st.get(k)), put: (k, v) => run('readwrite', st => st.put(v, k)), del: k => run('readwrite', st => st.delete(k)) };
+})();
+async function shrink(file, max = 1400){
+  const b = await createImageBitmap(file), sc = Math.min(1, max / Math.max(b.width, b.height)), cv = document.createElement('canvas');
+  cv.width = Math.round(b.width*sc); cv.height = Math.round(b.height*sc); cv.getContext('2d').drawImage(b, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', .72);
+}
+async function allImgs(){ const o = {}; for (const l of S.logs.filter(l => l.img)) { try { const v = await IDB.get(l.id); if (v) o[l.id] = v; } catch(e){} } return o; }
+$('invBtn').onclick = () => $('invIn').click();
+$('invIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { invImg = await shrink(f); $('invPrev').src = invImg; $('invPrev').hidden = false; $('invBtn').textContent = 'تغيير الصورة'; } catch(_){ toast('تعذّر فتح الصورة'); } };
+let imgFor = null;
+async function openImg(id){
+  const l = S.logs.find(x => x.id === id); if (!l) return; imgFor = id;
+  if (!l.img){ $('attIn').click(); return; }
+  const v = await IDB.get(id).catch(() => null);
+  if (!v){ l.img = 0; save(); toast('الصورة غير موجودة على هذا الجهاز'); return; }
+  $('imgV').src = v; openD('imgDlg');
+}
+$('attIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; const l = S.logs.find(x => x.id === imgFor); if (!f || !l) return;
+  try { await IDB.put(l.id, await shrink(f)); l.img = 1; S.sample = false; save(); closeD(); toast('أُرفقت صورة الفاتورة'); } catch(_){ toast('تعذّر حفظ الصورة'); } };
+$('imgChg').onclick = () => $('attIn').click();
+$('imgDel').onclick = async () => { const l = S.logs.find(x => x.id === imgFor); if (!l) return; const v = await IDB.get(l.id).catch(() => null);
+  await IDB.del(l.id).catch(() => {}); l.img = 0; save(); closeD(); toast('حُذفت الصورة', () => { l.img = 1; IDB.put(l.id, v); }); };
+
+/* ===== fuel ===== */
+function fuelStats(id = cur){
+  const F = S.fuel.filter(f => f.car === id).sort((a,b) => a.km - b.km || a.date.localeCompare(b.date));
+  const per = {}; let dist = 0, lit = 0, prev = null, acc = 0;
+  F.forEach(f => { if (prev) acc += +f.liters || 0;
+    if (f.full){ if (prev && f.km > prev.km && acc > 0){ per[f.id] = (f.km - prev.km)/acc; dist += f.km - prev.km; lit += acc; } prev = f; acc = 0; } });
+  const paid = F.filter(f => +f.cost && +f.liters), pl = paid.reduce((s,f) => s + +f.liters, 0), pc = paid.reduce((s,f) => s + +f.cost, 0);
+  return {F, per, avg: lit ? dist/lit : 0, price: pl ? pc/pl : 0};
+}
+const fx = (n, d = 1) => Number(n).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d});
+function renderFuel(){
+  const st = fuelStats(), p = pace(), m = ymd(today()).slice(0,7);
+  const month = st.F.filter(f => f.date.startsWith(m)).reduce((s,f) => s + (+f.cost||0), 0);
+  $('fuelSum').innerHTML = `<div><small>الاستهلاك</small><b>${st.avg ? fx(st.avg) + ' <small>كم/لتر</small>' : '—'}</b></div>
+    <div><small>هذا الشهر</small><b>${num(month)} <small>ريال</small></b></div>
+    <div><small>تكلفة الكيلو</small><b>${st.avg && st.price ? fx(st.price/st.avg, 2) + ' <small>ريال</small>' : '—'}</b></div>`
+    + `<p class="pace" style="grid-column:1/-1;margin:0">${p?.rate ? 'معدل مشيك ≈ ' + num(Math.round(p.rate)) + ' كم يومياً (' + num(Math.round(p.rate*30)) + ' كم شهرياً)' : 'سجّل العداد في أكثر من تاريخ (أسبوعين على الأقل) ليحسب التطبيق معدل مشيك ويتوقع مواعيد الكيلو.'}</p>`;
+  let lastM = '';
+  $('fuel').innerHTML = st.F.length ? [...st.F].reverse().map(f => {
+    const mm = fmtM(f.date), mh = mm !== lastM ? `<div class="month">${esc(mm)}</div>` : ''; lastM = mm; const k = st.per[f.id];
+    return `${mh}<div class="entry" style="--tc:${FUEL.c}"><div class="ic">${icon(FUEL.i)}</div><div class="eb"><div class="eh"><h3>${esc(f.grade || 'بنزين')} · ${fx(+f.liters, +f.liters % 1 ? 1 : 0)} لتر</h3>${+f.cost?`<span class="cost">${num(f.cost)} <small>ريال</small></span>`:''}<button class="x" data-del-fuel="${esc(f.id)}" aria-label="حذف">×</button></div>
+      <div class="meta"><span>${esc(fmtD(f.date))}</span><span>${num(f.km)} كم</span>${f.station?`<span>${esc(f.station)}</span>`:''}${f.full?'':'<span>تعبئة جزئية</span>'}</div>
+      ${k?`<span class="next">${fx(k)} كم/لتر</span>`:''}</div></div>`;
+  }).join('') : '<div class="empty">سجّل تعبئة البنزين من «+ إضافة» ← بنزين، ويحسب لك الاستهلاك والمصروف.</div>';
+}
+$('fFuel').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = {id:uid(), car:cur, date:$('uDate').value, km:+$('uKm').value, liters:+$('uLit').value, cost:+$('uCost').value||0, grade:$('uGrade').value, station:$('uSt').value.trim(), full:$('uFull').checked};
+  if (!f.liters){ toast('اكتب عدد اللترات'); return; }
+  S.fuel.push(f); S.sample = false; if (f.km > (car().km||0)) car().km = f.km;
+  save(); const k = fuelStats().per[f.id]; resetLog(); closeD(); showView('fuel'); toast(k ? 'الاستهلاك: ' + fx(k) + ' كم/لتر' : 'حُفظت التعبئة');
+});
+
+/* ===== expenses ===== */
+let expY = '';
+const MN = ['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'];
+function renderExp(){
+  const L = carLogs(), F = carFuel(), y0 = String(today().getFullYear());
+  const yrs = [...new Set([y0, ...L.map(l => l.date.slice(0,4)), ...F.map(f => f.date.slice(0,4))])].sort().reverse();
+  if (!yrs.includes(expY)) expY = y0;
+  const Ly = L.filter(l => l.date.startsWith(expY) && +l.cost), Fy = F.filter(f => f.date.startsWith(expY) && +f.cost);
+  const cats = {}; Ly.forEach(l => cats[l.type] = (cats[l.type]||0) + +l.cost);
+  const rows = Object.entries(cats).map(([k,v]) => ({n:T(k).s, c:T(k).c, v}));
+  const fuelT = Fy.reduce((s,f) => s + +f.cost, 0); if (fuelT) rows.push({n:'بنزين', c:FUEL.c, v:fuelT});
+  rows.sort((a,b) => b.v - a.v);
+  const maint = Ly.reduce((s,l) => s + +l.cost, 0), tot = maint + fuelT, mx = Math.max(1, ...rows.map(r => r.v));
+  const mon = Array(12).fill(0); [...Ly, ...Fy].forEach(x => mon[+x.date.slice(5,7) - 1] += +x.cost); const mm = Math.max(1, ...mon), top = mon.indexOf(Math.max(...mon));
+  $('exp').innerHTML = `<div class="expY">${yrs.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === expY}">${y}</button>`).join('')}</div>
+    <div class="ecard"><h3>إجمالي ${expY}</h3><div class="etot">${num(tot)} <small>ريال</small></div><div class="meta"><span>صيانة ${num(maint)}</span><span>بنزين ${num(fuelT)}</span>${tot && expY === y0 ? `<span>متوسط الشهر ${num(Math.round(tot/(today().getMonth()+1)))}</span>` : ''}</div></div>
+    ${rows.length ? `<div class="ecard"><h3>حسب النوع</h3>${rows.map(r => `<div class="erow" title="${esc(r.n)}: ${num(r.v)} ريال"><span>${esc(r.n)}</span><i style="--c:${r.c};width:${(r.v/mx*100).toFixed(1)}%"></i><span>${num(r.v)}</span></div>`).join('')}</div>
+    <div class="ecard"><h3>حسب الشهر (ريال)</h3><div class="mchart">${mon.map((v,i) => `<div class="${v?'':'z'}" title="${MN[i]}: ${num(v)} ريال"><i style="height:${(v/mm*100).toFixed(1)}%"></i>${i === top && v ? `<b style="bottom:calc(${(v/mm*100).toFixed(1)}% + 2px)">${num(v)}</b>` : ''}</div>`).join('')}</div><div class="mlab">${MN.map(m => `<span>${m}</span>`).join('')}</div></div>`
+    : '<div class="empty">لا توجد مصاريف مسجلة في هذه السنة.</div>'}
+    <button type="button" class="btn ghost w" data-report>تقرير السيارة (للبيع أو الورشة)</button>`;
+}
+
+/* ===== car report (for selling, or for the workshop) ===== */
+const REPCSS = `.report{font-family:Almarai,"Segoe UI",Tahoma,sans-serif;color:#141818;background:#fff;line-height:1.6;padding:20px 22px;direction:rtl}
+.report h1{font:700 24px "El Messiri",Almarai,serif;margin:0;color:#0e3f3d}.report .sub{color:#66706e;font-size:13px;margin:0 0 6px}
+.report h2{font:700 17px "El Messiri",Almarai,serif;margin:18px 0 6px;color:#0e3f3d;border-bottom:2px solid #0e3f3d22;padding-bottom:2px}
+.report table{width:100%;border-collapse:collapse;font-size:13px}.report th,.report td{padding:5px 6px;border-bottom:1px solid #e7e3da;text-align:start;vertical-align:top}
+.report th{background:#f5f3ee;font-weight:700;white-space:nowrap}.report .kv td:first-child{color:#66706e;width:32%}.report .n{white-space:nowrap}
+.report .tot td{font-weight:700;border-top:2px solid #0e3f3d;border-bottom:0}.report .ok{color:#0e7a6f}.report .bad{color:#d01e2a}.report .foot{color:#66706e;font-size:12px;margin-top:18px}
+@media(max-width:560px){.report{padding:14px 12px}.report table{font-size:12px}.report th,.report td{padding:4px 3px}}`;
+document.head.insertAdjacentHTML('beforeend', '<style>' + REPCSS + '</style>');
+function reportBody(){
+  const c = car(), L = [...carLogs()].sort((a,b) => b.date.localeCompare(a.date) || b.km - a.km), D = S.docs.filter(d => d.car === cur).sort((a,b) => a.exp.localeCompare(b.exp));
+  const st = fuelStats(), tot = L.reduce((s,l) => s + (+l.cost||0), 0), first = L.at(-1);
+  const kv = [['السيارة', c.name], ['اللوحة', c.plate], ['سنة الصنع', c.year], ['اللون', c.color], ['رقم الهيكل', c.vin], ['العداد', num(c.km) + ' كم'], ['تاريخ التقرير', fmtD(ymd(today()))]].filter(x => x[1]);
+  return `<h1>تقرير صيانة السيارة</h1><p class="sub">${esc(c.name)}${c.plate ? ' · ' + esc(c.plate) : ''}</p>
+    <table class="kv">${kv.map(([k,v]) => `<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>
+    <h2>ملخص</h2><table class="kv">
+      <tr><td>عمليات الصيانة</td><td>${L.length}${first ? ' منذ ' + esc(fmtD(first.date)) : ''}</td></tr>
+      <tr><td>تكلفة الصيانة</td><td>${num(tot)} ريال</td></tr>
+      ${st.avg ? `<tr><td>استهلاك الوقود</td><td>${fx(st.avg)} كم/لتر</td></tr>` : ''}</table>
+    ${D.length ? `<h2>الوثائق</h2><table><tr><th>الوثيقة</th><th>تاريخ الانتهاء</th><th>الحالة</th></tr>${D.map(d => { const n = daysTo(d.exp); return `<tr><td>${esc(d.kind)}</td><td class="n">${esc(fmtD(d.exp))}</td><td class="${n < 0 ? 'bad' : 'ok'}">${n < 0 ? 'منتهية' : 'سارية'}</td></tr>`; }).join('')}</table>` : ''}
+    <h2>سجل الصيانة</h2>${L.length ? `<table><tr><th>التاريخ</th><th>العداد</th><th>العمل</th><th>التفاصيل</th><th>التكلفة</th></tr>
+      ${L.map(l => `<tr><td class="n">${esc(fmtD(l.date))}</td><td class="n">${num(l.km)}</td><td>${esc(T(l.type).n)}</td><td>${esc([l.shop, l.note].filter(Boolean).join(' — '))}</td><td class="n">${+l.cost ? num(l.cost) : ''}</td></tr>`).join('')}
+      <tr class="tot"><td colspan="4">الإجمالي</td><td class="n">${num(tot)} ريال</td></tr></table>` : '<p>لا توجد عمليات مسجلة.</p>'}
+    <p class="foot">أُعدّ هذا التقرير من تطبيق «سجل السيارة» بناءً على ما سجّله المالك.</p>`;
+}
+function openReport(){ closeD(); $('repBody').innerHTML = reportBody(); $('repPrint').hidden = !!NAT; openD('repDlg'); }
+async function shareReport(){
+  const c = car(), name = 'تقرير-' + (c.name || 'السيارة').replace(/[\\/:*?"<>|\s]+/g, '-') + '.html';
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير صيانة ${esc(c.name)}</title><style>body{margin:0}${REPCSS}</style></head><body><div class="report">${reportBody()}</div></body></html>`;
+  try {
+    if (NAT){ const {uri} = await NAT.Filesystem.writeFile({path:name, data:html, directory:'CACHE', encoding:'utf8'}); await NAT.Share.share({title:'تقرير صيانة السيارة', files:[uri]}); toast('للـPDF: افتح الملف بالمتصفح ثم «طباعة» ← حفظ PDF'); return; }
+    const file = new File([html], name, {type:'text/html'});
+    if (navigator.canShare?.({files:[file]})) { await navigator.share({files:[file], title:'تقرير صيانة السيارة'}); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch(e){ if (!/cancel|abort/i.test(e?.message || e?.name || '')) toast('تعذّرت المشاركة'); }
+}
+$('repPrint').onclick = () => window.print();
+$('repShare').onclick = shareReport;
 
 /* notifications: when the app opens, notify once a day about due items */
 const canNotify = 'Notification' in window;
@@ -747,7 +973,9 @@ async function planNotes(){
     const add = (date, back, title, body) => { if (!date) return; const at = parse(date); at.setDate(at.getDate() - back); at.setHours(9,0,0,0); if (+at > now) list.push({id:list.length+1, title, body, schedule:{at, allowWhileIdle:true}}); };
     S.cars.forEach(c => {
       cur = c.id;
-      Object.values(latestByType()).forEach(l => { const n = T(l.type).n; add(l.nextDate, D, c.name + ': ' + n, 'موعد ' + n + ' بعد ' + D + ' يوم'); add(l.nextDate, 0, c.name + ': ' + n, 'موعد ' + n + ' اليوم'); });
+      const pc = pace(c.id);
+      Object.values(latestByType()).forEach(l => { const n = T(l.type).n; const pd = l.nextKm > c.km ? predict(l.nextKm, pc) : '';
+        if (pd && (!l.nextDate || pd < l.nextDate)){ add(pd, 7, c.name + ': ' + n, 'متوقع تصل ' + num(l.nextKm) + ' كم خلال أسبوع تقريباً — حدّث العداد'); add(pd, 0, c.name + ': ' + n, 'متوقع أنك وصلت ' + num(l.nextKm) + ' كم — موعد ' + n); } add(l.nextDate, D, c.name + ': ' + n, 'موعد ' + n + ' بعد ' + D + ' يوم'); add(l.nextDate, 0, c.name + ': ' + n, 'موعد ' + n + ' اليوم'); });
       S.docs.filter(d => d.car === c.id).forEach(d => { add(d.exp, D, c.name + ': ' + d.kind, d.kind + ' تنتهي بعد ' + D + ' يوم'); add(d.exp, 0, c.name + ': ' + d.kind, d.kind + ' تنتهي اليوم'); });
     });
     cur = keep;
